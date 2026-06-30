@@ -85,6 +85,104 @@
         </div>
     </div>
     <script>
+        // DOM要素の取得
+        const display = document.getElementById("display");
+        const buttons = document.querySelectorAll("button");
+
+        //　状態を管理する変数
+        //　連続計算に対応するため、数式を文字列として保持
+        let currentInput = "";
+        let isResultDisplayed = false;
+
+        // ボタンのクリック処理
+        buttons.forEach(button => {
+            button.addEventListener("click", () => {
+                // ボタンのテキストを取得
+                const value = button.innerText.trim();
+
+                if (!value) return;
+
+                if (value === "C") {
+                    clearDisplay();
+                } else if (value === "=") {
+                    calculate();
+                } else if (value === "←") {
+                    backspace();
+                } else if (["+", "-", "×", "/"].includes(value)) {
+                    setOperator(value); 
+                } else {
+                    appendNumber(value);
+                }
+            });
+        });
+
+        // 数字および小数点、括弧を入力する関数
+        function appendNumber(value) {
+            if (isResultDisplayed) {
+                currentInput = "";
+                isResultDisplayed = false;
+            }
+            if (currentInput === "Error") {
+                currentInput = "";
+            }
+            currentInput += value;
+            updateDisplay();
+        }
+
+        // 演算子を設定する関数
+        function setOperator(operator) {
+            if (currentInput === "Error") return;
+
+            if (isResultDisplayed) {
+                isResultDisplayed = false;
+            }
+
+            currentInput += operator;
+            updateDisplay();
+        }
+
+        // 1文字削除する関数
+        function backspace() {
+            if (isResultDisplayed || currentInput === "Error") {
+                currentInput = "";
+                isResultDisplayed = false;
+            } else {
+                currentInput = currentInput.slice(0, -1);
+            }
+            updateDisplay();
+        }
+
+        // 計算を実行する関数
+        function calculate() {
+            if (currentInput === "") return;
+            
+            try {
+                const expression = currentInput.replace(/×/g, "*");
+                const result = new Function("return " + expression)();
+                if (!isFinite(result) || isNaN(result)) {
+                    currentInput = "Error";
+                } else {
+                    currentInput = result.toString();
+                }
+            } catch (error) {
+                currentInput = "Error";
+            }
+
+            isResultDisplayed = true;
+            updateDisplay();
+        }
+
+        // 画面をクリアする関数
+        function clearDisplay() {
+            currentInput = "";
+            isResultDisplayed = false;
+            updateDisplay();
+        }
+
+        // 表示を更新する関数
+        function updateDisplay() {
+            display.value = currentInput;
+        }
     </script>
 </body>
 </html>
